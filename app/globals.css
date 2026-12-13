@@ -1,26 +1,227 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---- Tema (light-only, pensado para la hoja) ---- */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Paleta tipo pergamino / fantasía sobria */
+  --color-parchment: #fdfaf3;
+  --color-parchment-2: #f6efe1;
+  --color-ink: #1f1b16;
+  --color-ink-soft: #4a423a;
+  --color-gold: #b8860b;
+  --color-blood: #8b1e1e;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---- Base ---- */
+html {
+  /* Evita que iOS agrande la página al girar el dispositivo */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  background-color: var(--color-parchment);
+  background-image: radial-gradient(
+      circle at 0% 0%,
+      rgba(184, 134, 11, 0.06),
+      transparent 40%
+    ),
+    radial-gradient(circle at 100% 0%, rgba(139, 30, 30, 0.05), transparent 40%);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+/* Tipografía responsive: los títulos escalan con el ancho de pantalla */
+h1 {
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.35rem);
+  letter-spacing: -0.01em;
+}
+
+/* ---- Inputs: tamaño mínimo 16px en mobile para evitar zoom iOS ---- */
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+@media (min-width: 640px) {
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 14px;
+  }
+}
+
+/* Quita las flechitas de los number en Chrome/Safari/Edge (más prolijo) */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Checkboxes y radios un poco más grandes y cómodos al tocar */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-gold);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Selects con mejor aspecto */
+select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%234a423a'><path d='M5.5 7.5l4.5 4.5 4.5-4.5'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.4rem center;
+  background-size: 1rem;
+  padding-right: 1.75rem;
+  appearance: none;
+}
+
+/* Focus ring consistente y accesible */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 1px;
+}
+
+/* Textareas: permitir resize vertical, sin saltos horizontales */
+textarea {
+  resize: vertical;
+  min-height: 4rem;
+}
+
+/* ---- Botones base (se combinan con las clases de Tailwind) ---- */
+button {
+  cursor: pointer;
+  touch-action: manipulation; /* sin delay táctil */
+  transition: background-color 0.15s ease, transform 0.05s ease;
+}
+button:active {
+  transform: scale(0.97);
+}
+
+/* ---- Scrollbar fina y combinando con el tema ---- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 66, 58, 0.35) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(74, 66, 58, 0.35);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ---- Responsive tweaks para pantallas pequeñas ---- */
+@media (max-width: 640px) {
+  /* Un poco menos de padding global en mobile para ganar ancho útil */
+  main {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Las secciones respiran menos en mobile */
+  section {
+    padding: 0.75rem !important;
+    border-radius: 0.5rem;
+  }
+
+  /* Botones del header ocupan todo el ancho para tocar cómodo */
+  header > div {
+    width: 100%;
+  }
+  header button {
+    flex: 1;
+    min-height: 44px; /* tamaño táctil recomendado */
+  }
+}
+
+/* Botones +/- del contador de vida: más grandes en mobile */
+@media (max-width: 640px) {
+  .hp-step-btn {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 1.5rem !important;
+  }
+}
+
+/* ---- Estilos para imprimir / exportar a PDF ---- */
+@media print {
+  @page {
+    margin: 1cm;
+    size: A4;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    background-image: none !important;
+    font-size: 10pt;
+  }
+
+  /* Ocultar botones que no aplican en papel */
+  header button,
+  .no-print {
+    display: none !important;
+  }
+
+  section {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 0.5rem !important;
+  }
+
+  input,
+  textarea,
+  select {
+    border: 1px solid #999 !important;
+    background: #f7f7f7 !important;
+    color: #000 !important;
+  }
+
+  /* Evita que las tarjetas de atributos se corten */
+  .grid {
+    gap: 0.25rem !important;
+  }
+}
+
+/* ---- Accesibilidad: respeta reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
